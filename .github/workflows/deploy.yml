@@ -1,55 +1,44 @@
-
-name: Deploy Doce Castanha
+name: Doce Castanha - CI
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
-
 jobs:
-  deploy:
+  build:
+    name: Install, Test and Build
     runs-on: ubuntu-latest
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Show Bun version
+        run: bun --version
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
-      - name: Build
-        run: npm run build -- --base=/${{ github.event.repository.name }}/
+      - name: Run tests
+        run: bun run test
 
-      - name: Prepare SPA fallback
-        run: cp dist/index.html dist/404.html
+      - name: Build application
+        run: bun run build
 
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
+      - name: Inspect build output
+        if: success()
+        run: |
+          echo "Arquivos na raiz:"
+          ls -la
 
-      - name: Upload build
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ./dist
-
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+          echo ""
+          echo "Arquivos gerados em .output e dist:"
+          find .output dist -maxdepth 3 -type f 2>/dev/null | head -80 || true
