@@ -1,23 +1,152 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Instagram, Mail, MessageCircle, Search } from "lucide-react";
+import { useMemo } from "react";
+import { brandButton } from "@/components/brand/BrandButton";
+import { CheckerStrip, Marquee } from "@/components/brand/Checker";
+import { Mascot } from "@/components/brand/Logo";
+import { ProductCard } from "@/components/store/ProductCard";
+import { StoreLayout } from "@/components/store/StoreLayout";
+import { CATEGORIES, PHOTOS } from "@/data/products";
+import { cn } from "@/lib/utils";
+import { useProducts } from "@/store/products";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  validateSearch: (search: Record<string, unknown>): { q?: string; cat?: string } => {
+    const out: { q?: string; cat?: string } = {};
+    if (typeof search["q"] === "string" && search["q"]) out.q = search["q"];
+    if (typeof search["cat"] === "string" && search["cat"]) out.cat = search["cat"];
+    return out;
+  },
+  head: () => ({
+    meta: [
+      { title: "Doce Castanha — Brownies Artesanais" },
+      { name: "description", content: "Brownies artesanais com alma de skate. Clássicos, recheados, especiais e kits." },
+      { property: "og:title", content: "Doce Castanha — Brownies Artesanais" },
+      { property: "og:description", content: "Brownies artesanais com alma de skate." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
+  const { q = "", cat } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { products } = useProducts();
+
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return products.filter(
+      (p) => (!cat || p.category === cat) && (!term || p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term)),
+    );
+  }, [products, q, cat]);
+
+  const setSearch = (next: { q?: string; cat?: string }) =>
+    navigate({ to: ".", search: (prev) => ({ ...prev, ...next }), replace: true, resetScroll: false });
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <StoreLayout>
+      {/* Banner */}
+      <section className="relative overflow-hidden">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-16">
+          <div className="relative z-10">
+            <span className="inline-block -rotate-2 bg-secondary px-3 py-1 font-display text-sm uppercase text-secondary-foreground">Feito à mão · pequenas fornadas</span>
+            <h1 className="mt-5 text-[clamp(3rem,9vw,7.5rem)] uppercase text-primary">
+              Brownie<br />de rua,<br /><span className="text-secondary">alma</span> de<br />padaria.
+            </h1>
+            <p className="mt-6 max-w-md text-lg text-muted-foreground">Chocolate de verdade, castanha tostada e casquinha crocante. Do forno direto pra sua session.</p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link to="/" hash="produtos" className={brandButton({ size: "lg" })}>Conhecer os produtos <ArrowRight className="h-5 w-5" /></Link>
+            </div>
+          </div>
+          <div className="relative mx-auto w-full max-w-lg">
+            <div className="checker absolute -right-6 -top-6 h-40 w-40 sm:h-56 sm:w-56" aria-hidden />
+            <div className="relative rotate-2 border-2 border-primary bg-white p-3 shadow-block-brown">
+              <img src={PHOTOS.pack} alt="Brownies Doce Castanha embalados" fetchPriority="high" className="aspect-[4/5] w-full object-cover" />
+            </div>
+            <div className="absolute -bottom-10 -left-6 w-40 -rotate-6 border-2 border-primary bg-background p-2 shadow-block sm:w-52">
+              <Mascot className="animate-ride w-full" />
+            </div>
+            <div className="absolute -right-3 bottom-16 grid h-24 w-24 rotate-12 place-items-center rounded-full border-2 border-primary bg-secondary text-center font-display text-xs uppercase leading-tight text-secondary-foreground">100%<br />artesanal</div>
+          </div>
+        </div>
+      </section>
+
+      <Marquee words={["Brownies artesanais", "Castanha tostada", "Feito em casa", "Skate & chocolate", "Pequenas fornadas"]} />
+
+      {/* Produtos */}
+      <section id="produtos" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <p className="font-display text-sm uppercase text-secondary">O cardápio</p>
+            <h2 className="mt-2 text-5xl uppercase text-primary sm:text-6xl">Escolha<br className="sm:hidden" /> sua manobra</h2>
+          </div>
+          <label className="flex h-12 w-full items-center gap-2 border-2 border-primary bg-white px-3 lg:w-80">
+            <Search className="h-5 w-5 shrink-0 text-primary" />
+            <span className="sr-only">Buscar produtos</span>
+            <input value={q} onChange={(e) => setSearch({ q: e.target.value || undefined })} placeholder="Buscar brownie..." className="min-w-0 flex-1 bg-transparent text-primary outline-hidden placeholder:text-muted-foreground" />
+          </label>
+        </div>
+
+        <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label="Categorias">
+          {[{ value: undefined, label: "Todos" }, ...CATEGORIES].map((c) => {
+            const active = cat === c.value;
+            return (
+              <button key={c.label} type="button" aria-pressed={active} onClick={() => setSearch({ cat: c.value })}
+                className={cn("border-2 border-primary px-4 py-2 font-display text-sm uppercase transition-colors", active ? "bg-primary text-primary-foreground" : "bg-background text-primary hover:bg-muted")}>
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="mt-12 flex flex-col items-center border-2 border-dashed border-primary p-10 text-center">
+            <Mascot className="h-28 w-28" />
+            <p className="mt-4 font-display text-2xl uppercase text-primary">Nenhum brownie encontrado</p>
+            <button type="button" onClick={() => setSearch({ q: undefined, cat: undefined })} className={cn(brandButton({ variant: "cream", size: "sm" }), "mt-5")}>Limpar filtros</button>
+          </div>
+        ) : (
+          <div className="mt-10 grid grid-cols-1 gap-8 pb-8 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+          </div>
+        )}
+      </section>
+
+      {/* Como fazemos */}
+      <section className="bg-secondary text-secondary-foreground">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-3">
+          {[
+            ["01", "Chocolate de verdade", "Nada de cobertura fracionada. Só chocolate meio amargo de qualidade."],
+            ["02", "Fornadas pequenas", "Assamos poucas unidades por vez para manter o miolo no ponto."],
+            ["03", "Embalado à mão", "Cada brownie sai embalado individualmente com o nosso selo."],
+          ].map(([n, t, d]) => (
+            <div key={n} className="border-l-4 border-background pl-5">
+              <span className="font-display text-5xl opacity-60">{n}</span>
+              <h3 className="mt-2 text-2xl uppercase">{t}</h3>
+              <p className="mt-2 text-sm opacity-90">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Contato */}
+      <section id="contato" className="scroll-mt-24 relative overflow-hidden">
+        <CheckerStrip small />
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[auto_1fr] lg:py-24">
+          <Mascot className="mx-auto h-56 w-56 -rotate-6 lg:h-72 lg:w-72" />
+          <div>
+            <h2 className="text-5xl uppercase text-primary sm:text-6xl">Bora trocar<br />uma ideia?</h2>
+            <p className="mt-4 max-w-xl text-lg text-muted-foreground">Encomendas para eventos, kits personalizados ou só pra dizer que o brownie tava bom. Chama a gente.</p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <a href="#" onClick={(e) => e.preventDefault()} className={brandButton()}><Instagram className="h-5 w-5" /> @docecastanha</a>
+              <a href="#" onClick={(e) => e.preventDefault()} className={brandButton({ variant: "brown" })}><MessageCircle className="h-5 w-5" /> WhatsApp</a>
+              <a href="mailto:contato@docecastanha.com" className={brandButton({ variant: "cream" })}><Mail className="h-5 w-5" /> E-mail</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </StoreLayout>
   );
 }

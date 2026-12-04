@@ -1,0 +1,80 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { brandButton } from "@/components/brand/BrandButton";
+import { Mascot } from "@/components/brand/Logo";
+import { QuantityControl } from "@/components/brand/QuantityControl";
+import { StoreLayout } from "@/components/store/StoreLayout";
+import { formatPrice } from "@/data/products";
+import { cn } from "@/lib/utils";
+import { useCart } from "@/store/cart";
+
+export const Route = createFileRoute("/carrinho")({
+  head: () => ({
+    meta: [
+      { title: "Carrinho — Doce Castanha" },
+      { name: "description", content: "Revise os brownies do seu pedido." },
+      { property: "og:title", content: "Carrinho — Doce Castanha" },
+      { property: "og:description", content: "Revise os brownies do seu pedido." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: CartPage,
+});
+
+function CartPage() {
+  const { lines, subtotal, setQty, remove } = useCart();
+  const shipping = 0;
+
+  return (
+    <StoreLayout>
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-16">
+        <h1 className="text-5xl uppercase text-primary sm:text-7xl">Seu carrinho</h1>
+        {lines.length === 0 ? (
+          <div className="mt-10 grid items-center gap-8 border-2 border-primary bg-white p-8 shadow-block md:grid-cols-[auto_1fr]">
+            <Mascot className="mx-auto h-40 w-40" />
+            <div>
+              <h2 className="text-3xl uppercase text-primary">Pista vazia por aqui</h2>
+              <p className="mt-2 text-muted-foreground">Seu carrinho ainda não tem nenhum brownie. Que tal dar um drop no cardápio?</p>
+              <Link to="/" hash="produtos" className={cn(brandButton(), "mt-6")}>Ver produtos</Link>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
+            <ul className="divide-y-2 divide-primary border-2 border-primary bg-white">
+              {lines.map(({ product, quantity, total }) => (
+                <li key={product.id} className="grid grid-cols-[80px_minmax(0,1fr)] gap-4 p-4 sm:grid-cols-[110px_minmax(0,1fr)_auto] sm:items-center">
+                  <img src={product.image} alt={product.name} className="aspect-square w-full border-2 border-primary object-cover" />
+                  <div className="min-w-0">
+                    <Link to="/produto/$id" params={{ id: product.id }} className="font-display text-lg uppercase text-primary hover:underline">{product.name}</Link>
+                    <p className="text-sm text-muted-foreground">{formatPrice(product.price)} / un.</p>
+                    <div className="mt-3 flex items-center gap-3">
+                      <QuantityControl value={quantity} onChange={(v) => setQty(product.id, v)} />
+                      <button type="button" onClick={() => remove(product.id)} aria-label={`Remover ${product.name}`} className="grid h-11 w-11 place-items-center border-2 border-transparent text-secondary hover:border-secondary">
+                        <Trash2 className="h-5 w-5" />
+                      </button>
+                    </div>
+                  </div>
+                  <p className="col-span-2 text-right font-display text-xl text-primary sm:col-span-1">{formatPrice(total)}</p>
+                </li>
+              ))}
+            </ul>
+            <aside className="h-fit border-2 border-primary bg-primary p-6 text-primary-foreground shadow-block-brown">
+              <h2 className="text-2xl uppercase">Resumo</h2>
+              <dl className="mt-6 space-y-3 text-sm">
+                <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
+                <div className="flex justify-between"><dt>Entrega</dt><dd>{shipping === 0 ? "A combinar" : formatPrice(shipping)}</dd></div>
+              </dl>
+              <div className="checker-sm my-5 h-3.5 opacity-60" aria-hidden />
+              <div className="flex items-end justify-between"><span className="font-display uppercase">Total</span><span className="font-display text-3xl">{formatPrice(subtotal + shipping)}</span></div>
+              <button type="button" className={cn(brandButton({ variant: "brown", size: "lg" }), "mt-6 w-full border-background")} onClick={() => toast.success("Pedido demonstrativo!", { description: "O checkout real chega numa próxima versão." })}>Prosseguir com o pedido</button>
+              <Link to="/" hash="produtos" className={cn(brandButton({ variant: "cream" }), "mt-4 w-full")}>Continuar comprando</Link>
+            </aside>
+          </div>
+        )}
+      </div>
+    </StoreLayout>
+  );
+}
