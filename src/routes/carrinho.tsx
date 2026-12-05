@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import { brandButton } from "@/components/brand/BrandButton";
 import { Mascot } from "@/components/brand/Logo";
 import { QuantityControl } from "@/components/brand/QuantityControl";
@@ -36,8 +35,8 @@ function CartPage() {
           <div className="mt-10 grid items-center gap-8 border-2 border-primary bg-white p-8 shadow-block md:grid-cols-[auto_1fr]">
             <Mascot className="mx-auto h-40 w-40" />
             <div>
-              <h2 className="text-3xl uppercase text-primary">Pista vazia por aqui</h2>
-              <p className="mt-2 text-muted-foreground">Seu carrinho ainda não tem nenhum brownie. Que tal dar um drop no cardápio?</p>
+              <h2 className="text-3xl uppercase text-primary">Seu carrinho está vazio</h2>
+              <p className="mt-2 text-muted-foreground">Seu carrinho ainda não tem nenhum brownie. Que tal escolher um sabor pra começar?</p>
               <Link to="/" hash="produtos" className={cn(brandButton(), "mt-6")}>Ver produtos</Link>
             </div>
           </div>
@@ -65,11 +64,11 @@ function CartPage() {
               <h2 className="text-2xl uppercase">Resumo</h2>
               <dl className="mt-6 space-y-3 text-sm">
                 <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
-                <div className="flex justify-between"><dt>Entrega</dt><dd>{shipping === 0 ? "A combinar" : formatPrice(shipping)}</dd></div>
+                <div className="flex justify-between"><dt>Entrega</dt><dd>Calculada no próximo passo</dd></div>
               </dl>
               <div className="checker-sm my-5 h-3.5 opacity-60" aria-hidden />
               <div className="flex items-end justify-between"><span className="font-display uppercase">Total</span><span className="font-display text-3xl">{formatPrice(subtotal + shipping)}</span></div>
-              <button type="button" className={cn(brandButton({ variant: "brown", size: "lg" }), "mt-6 w-full border-background")} onClick={() => toast.success("Pedido demonstrativo!", { description: "O checkout real chega numa próxima versão." })}>Prosseguir com o pedido</button>
+              <Link to="/checkout" className={cn(brandButton({ variant: "brown", size: "lg" }), "mt-6 w-full border-background")}>Prosseguir com o pedido</Link>
               <Link to="/" hash="produtos" className={cn(brandButton({ variant: "cream" }), "mt-4 w-full")}>Continuar comprando</Link>
             </aside>
           </div>

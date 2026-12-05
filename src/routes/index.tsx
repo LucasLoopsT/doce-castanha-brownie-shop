@@ -20,9 +20,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Doce Castanha — Brownies Artesanais" },
-      { name: "description", content: "Brownies artesanais com alma de skate. Clássicos, recheados, especiais e kits." },
+      { name: "description", content: "Brownies artesanais feitos à mão. Clássicos, recheados, especiais e kits." },
       { property: "og:title", content: "Doce Castanha — Brownies Artesanais" },
-      { property: "og:description", content: "Brownies artesanais com alma de skate." },
+      { property: "og:description", content: "Brownies artesanais feitos à mão, com muito chocolate." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -42,8 +42,20 @@ function Home() {
     );
   }, [products, q, cat]);
 
-  const setSearch = (next: { q?: string; cat?: string }) =>
-    navigate({ to: ".", search: (prev) => ({ ...prev, ...next }), replace: true, resetScroll: false });
+  const setSearch = (next: { q?: string | undefined; cat?: string | undefined }) =>
+    navigate({
+      to: ".",
+      search: (prev) => {
+        const merged: { q?: string; cat?: string } = {};
+        const q2 = "q" in next ? next.q : prev.q;
+        const c2 = "cat" in next ? next.cat : prev.cat;
+        if (q2) merged.q = q2;
+        if (c2) merged.cat = c2;
+        return merged;
+      },
+      replace: true,
+      resetScroll: false,
+    });
 
   return (
     <StoreLayout>
@@ -51,11 +63,11 @@ function Home() {
       <section className="relative overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-16">
           <div className="relative z-10">
-            <span className="inline-block -rotate-2 bg-secondary px-3 py-1 font-display text-sm uppercase text-secondary-foreground">Feito à mão · pequenas fornadas</span>
+            <span className="inline-block -rotate-2 bg-secondary px-3 py-1 font-display text-sm uppercase text-secondary-foreground">Brownies artesanais</span>
             <h1 className="mt-5 text-[clamp(3rem,9vw,7.5rem)] uppercase text-primary">
-              Brownie<br />de rua,<br /><span className="text-secondary">alma</span> de<br />padaria.
+              Chocolate<br />de verdade,<br /><span className="text-secondary">vontade</span> de<br />repetir.
             </h1>
-            <p className="mt-6 max-w-md text-lg text-muted-foreground">Chocolate de verdade, castanha tostada e casquinha crocante. Do forno direto pra sua session.</p>
+            <p className="mt-6 max-w-md text-lg text-muted-foreground">Casquinha crocante, miolo macio e muito chocolate. Brownies feitos à mão, do jeito que a gente gosta de comer.</p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link to="/" hash="produtos" className={brandButton({ size: "lg" })}>Conhecer os produtos <ArrowRight className="h-5 w-5" /></Link>
             </div>
@@ -73,14 +85,14 @@ function Home() {
         </div>
       </section>
 
-      <Marquee words={["Brownies artesanais", "Castanha tostada", "Feito em casa", "Skate & chocolate", "Pequenas fornadas"]} />
+      <Marquee words={["Brownies artesanais", "Muito chocolate", "Feito à mão", "Casquinha crocante", "Miolo macio"]} />
 
       {/* Produtos */}
       <section id="produtos" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <p className="font-display text-sm uppercase text-secondary">O cardápio</p>
-            <h2 className="mt-2 text-5xl uppercase text-primary sm:text-6xl">Escolha<br className="sm:hidden" /> sua manobra</h2>
+            <h2 className="mt-2 text-5xl uppercase text-primary sm:text-6xl">Escolha<br className="sm:hidden" /> o seu favorito</h2>
           </div>
           <label className="flex h-12 w-full items-center gap-2 border-2 border-primary bg-white px-3 lg:w-80">
             <Search className="h-5 w-5 shrink-0 text-primary" />
@@ -119,8 +131,8 @@ function Home() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-3">
           {[
             ["01", "Chocolate de verdade", "Nada de cobertura fracionada. Só chocolate meio amargo de qualidade."],
-            ["02", "Fornadas pequenas", "Assamos poucas unidades por vez para manter o miolo no ponto."],
-            ["03", "Embalado à mão", "Cada brownie sai embalado individualmente com o nosso selo."],
+            ["02", "Textura no ponto", "Casquinha crocante por fora e miolo macio por dentro, em cada pedaço."],
+            ["03", "Feito à mão", "Cada brownie é preparado com cuidado e embalado individualmente com o nosso selo."],
           ].map(([n, t, d]) => (
             <div key={n} className="border-l-4 border-background pl-5">
               <span className="font-display text-5xl opacity-60">{n}</span>
@@ -138,7 +150,7 @@ function Home() {
           <Mascot className="mx-auto h-56 w-56 -rotate-6 lg:h-72 lg:w-72" />
           <div>
             <h2 className="text-5xl uppercase text-primary sm:text-6xl">Bora trocar<br />uma ideia?</h2>
-            <p className="mt-4 max-w-xl text-lg text-muted-foreground">Encomendas para eventos, kits personalizados ou só pra dizer que o brownie tava bom. Chama a gente.</p>
+            <p className="mt-4 max-w-xl text-lg text-muted-foreground">Encomendas para eventos, kits para presentear ou só pra contar qual sabor você mais gostou. Fala com a gente.</p>
             <div className="mt-8 flex flex-wrap gap-4">
               <a href="#" onClick={(e) => e.preventDefault()} className={brandButton()}><Instagram className="h-5 w-5" /> @docecastanha</a>
               <a href="#" onClick={(e) => e.preventDefault()} className={brandButton({ variant: "brown" })}><MessageCircle className="h-5 w-5" /> WhatsApp</a>

@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { useCart } from "@/store/cart";
 
 const NAV = [
-  { to: "/", label: "Início", hash: undefined },
+  { to: "/", label: "Início", hash: "" },
   { to: "/", label: "Produtos", hash: "produtos" },
   { to: "/", label: "Contato", hash: "contato" },
 ] as const;
@@ -19,7 +19,7 @@ export function SiteHeader() {
         <Link to="/" aria-label="Doce Castanha — início"><Logo className="h-12 sm:h-14" /></Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Principal">
           {NAV.map((n) => (
-            <Link key={n.label} to={n.to} hash={n.hash} className="font-display text-sm uppercase text-primary underline-offset-8 hover:underline">{n.label}</Link>
+            <Link key={n.label} to={n.to} {...(n.hash ? { hash: n.hash } : {})} className="font-display text-sm uppercase text-primary underline-offset-8 hover:underline">{n.label}</Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
@@ -35,7 +35,7 @@ export function SiteHeader() {
       {open && (
         <nav className="border-t-2 border-primary bg-primary md:hidden" aria-label="Menu móvel">
           {NAV.map((n) => (
-            <Link key={n.label} to={n.to} hash={n.hash} onClick={() => setOpen(false)} className="block border-b border-sidebar-border px-6 py-4 font-display text-2xl uppercase text-primary-foreground">{n.label}</Link>
+            <Link key={n.label} to={n.to} {...(n.hash ? { hash: n.hash } : {})} onClick={() => setOpen(false)} className="block border-b border-sidebar-border px-6 py-4 font-display text-2xl uppercase text-primary-foreground">{n.label}</Link>
           ))}
         </nav>
       )}

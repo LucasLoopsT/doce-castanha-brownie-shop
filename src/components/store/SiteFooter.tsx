@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <div className="inline-block bg-background p-3"><Logo className="h-16" /></div>
-          <p className="mt-5 max-w-sm text-sm opacity-90">Brownies artesanais feitos em pequenas fornadas, com chocolate de verdade, castanha e atitude. Produção independente desde a primeira fornada.</p>
+          <p className="mt-5 max-w-sm text-sm opacity-90">Brownies artesanais feitos à mão, com chocolate de qualidade, casquinha crocante e miolo macio. Feitos pra dar vontade de provar mais um.</p>
         </div>
         <div>
           <h4 className="font-display text-lg uppercase">Navegue</h4>
