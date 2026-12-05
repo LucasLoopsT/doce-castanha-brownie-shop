@@ -1,5 +1,5 @@
 import type { Category, Product } from "./types";
-import embalagens from "@/assets/embalagens.png.asset.json";
+import embalagens from "../assets/embalagem.jpg";
 
 // Fotos temporárias (Unsplash) — substituir pelos assets oficiais da marca.
 const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1000&q=80`;
@@ -11,7 +11,7 @@ export const PHOTOS = {
   e: u("1611329857570-f02f340e7378"),
   f: u("1624353365286-3f8d62daad51"),
   g: u("1583743089695-4b816a340f82"),
-  pack: embalagens.url,
+  pack: embalagens,
 };
 
 export const CATEGORIES: { value: Category; label: string }[] = [
