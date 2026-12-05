@@ -1,17 +1,24 @@
-name: Doce Castanha - CI
+
+name: Doce Castanha - Deploy
 
 on:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
 
 jobs:
   build:
-    name: Install, Test and Build
+    name: Build application
     runs-on: ubuntu-latest
 
     steps:
@@ -20,9 +27,6 @@ jobs:
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
-
-      - name: Show Bun version
-        run: bun --version
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -33,12 +37,21 @@ jobs:
       - name: Build application
         run: bun run build
 
-      - name: Inspect build output
-        if: success()
-        run: |
-          echo "Arquivos na raiz:"
-          ls -la
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .output/public
 
-          echo ""
-          echo "Arquivos gerados em .output e dist:"
-          find .output dist -maxdepth 3 -type f 2>/dev/null | head -80 || true
+  deploy:
+    name: Deploy to GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
