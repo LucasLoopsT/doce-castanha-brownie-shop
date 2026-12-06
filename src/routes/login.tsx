@@ -1,61 +1,84 @@
-
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { Loader2, Lock } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { brandButton } from "@/components/brand/BrandButton";
+import { CheckerStrip } from "@/components/brand/Checker";
+import { Field, TextInput } from "@/components/brand/Field";
+import { Logo, Mascot } from "@/components/brand/Logo";
+import { cn } from "@/lib/utils";
+import { adminLogin, getAdmin } from "@/lib/admin-auth.functions";
 
 export const Route = createFileRoute("/login")({
+  head: () => ({
+    meta: [
+      { title: "Acesso administrativo — Doce Castanha" },
+      { name: "description", content: "Área restrita da Doce Castanha." },
+      { property: "og:title", content: "Acesso administrativo — Doce Castanha" },
+      { property: "og:description", content: "Área restrita da Doce Castanha." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  beforeLoad: async () => {
+    if (await getAdmin()) throw redirect({ to: "/admin" });
+  },
   component: LoginPage,
 });
 
 function LoginPage() {
+  const login = useServerFn(adminLogin);
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Informe um e-mail válido.");
+    if (!password) return setError("Informe a senha.");
+    setLoading(true);
+    try {
+      const res = await login({ data: { email, password } });
+      if (res.ok) return void navigate({ to: "/admin" });
+      setError("E-mail ou senha incorretos.");
+    } catch {
+      setError("Não foi possível entrar agora. Tente novamente.");
+    }
+    setLoading(false);
+  };
+
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#f8f6f0] p-6">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-        <h1 className="mb-2 text-3xl font-bold text-[#244735]">
-          Doce Castanha
-        </h1>
-
-        <p className="mb-8 text-gray-500">
-          Área de acesso administrativo
-        </p>
-
-        <form className="space-y-5">
-          <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-medium">
-              E-mail
-            </label>
-            <input
-              id="email"
-              type="email"
-              placeholder="seu@email.com"
-              className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-[#244735]"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-medium">
-              Senha
-            </label>
-            <input
-              id="password"
-              type="password"
-              placeholder="Sua senha"
-              className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-[#244735]"
-            />
-          </div>
-
-          <button
-            type="button"
-            className="w-full rounded-lg bg-[#244735] p-3 font-semibold text-white"
-          >
-            Entrar
-          </button>
-        </form>
-
-        <Link
-          to="/"
-          className="mt-6 block text-center text-sm text-[#244735] hover:underline"
-        >
-          Voltar para a loja
-        </Link>
+    <main className="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
+        <div className="checker absolute -right-16 -top-16 h-64 w-64 opacity-90" aria-hidden />
+        <p className="font-display text-sm uppercase">Área restrita</p>
+        <div>
+          <h1 className="text-7xl uppercase">Bastidores<br />da Doce<br />Castanha.</h1>
+          <p className="mt-6 max-w-sm opacity-90">Gerencie produtos, preços e disponibilidade do catálogo.</p>
+        </div>
+        <div className="w-40 bg-background p-2"><Mascot className="w-full" /></div>
+      </div>
+      <div className="flex flex-col bg-background">
+        <CheckerStrip small className="lg:hidden" />
+        <div className="flex flex-1 items-center justify-center p-6">
+          <form onSubmit={submit} noValidate className="w-full max-w-md border-2 border-primary bg-white p-8 shadow-block-brown">
+            <Logo className="h-16" />
+            <h2 className="mt-6 flex items-center gap-2 text-3xl uppercase text-primary"><Lock className="h-6 w-6" /> Entrar</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Acesso exclusivo para a administração da loja.</p>
+            <div className="mt-6 space-y-4">
+              <Field label="E-mail"><TextInput type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+              <Field label="Senha"><TextInput type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+            </div>
+            {error && <p role="alert" className="mt-4 border-2 border-destructive px-3 py-2 text-sm font-bold text-destructive">{error}</p>}
+            <button type="submit" disabled={loading} className={cn(brandButton({ size: "lg" }), "mt-6 w-full")}>
+              {loading ? <><Loader2 className="h-5 w-5 animate-spin" /> Entrando…</> : "Entrar"}
+            </button>
+          </form>
+        </div>
       </div>
     </main>
   );
