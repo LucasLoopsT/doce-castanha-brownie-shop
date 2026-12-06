@@ -17,7 +17,6 @@ export function SiteFooter() {
             <li><Link to="/" className="hover:underline">Início</Link></li>
             <li><Link to="/" hash="produtos" className="hover:underline">Produtos</Link></li>
             <li><Link to="/carrinho" className="hover:underline">Carrinho</Link></li>
-            <li><Link to="/login" className="opacity-70 hover:underline">Área administrativa</Link></li>
           </ul>
         </div>
         <div className="relative">
