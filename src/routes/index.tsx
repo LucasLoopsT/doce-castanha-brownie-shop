@@ -63,10 +63,49 @@ function Home() {
       <section className="relative overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-16">
           <div className="relative z-10">
-            <span className="inline-block -rotate-2 bg-secondary px-3 py-1 font-display text-sm uppercase text-secondary-foreground">Brownies artesanais</span>
-            <h1 className="mt-5 text-[clamp(3rem,9vw,7.5rem)] uppercase text-primary">
-              Chocolate<br />de verdade,<br /><span className="text-secondary">vontade</span> de<br />repetir.
-            </h1>
+            <span className="inline-block -rotate-2 bg-secondary px-3 py-1 font-display text-sm uppercase text-secondary-foreground">Feito à mão · 100% Artesanal</span>
+            <div className="mt-5 text-[clamp(3rem,9vw,7.5rem)] uppercase text-primary">
+              <h1>Brownie <span>+</span></h1>
+                <h1 className="text-secondary whitespace-nowrap text-[clamp(2.5rem,8vw,6.5rem)]">
+                  Chocolate =</h1>
+
+<h1 className="mt-4">
+  <span className="relative inline-block">
+
+<svg
+  viewBox="0 0 1000 260"
+  preserveAspectRatio="none"
+  className="absolute left-[-1%] top-[-33%] w-[101%] h-[170%] overflow-visible pointer-events-none z-0"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <g
+    stroke="#789B89"
+    strokeWidth="6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    opacity="0.48"
+  >
+    <path d="M55 105 C180 25 370 12 565 23 C740 28 865 43 950 94" />
+
+    <path d="M955 115 C940 190 740 225 500 220 C270 220 65 190 35 125" />
+
+    <path d="M85 170 C250 245 650 245 875 170" />
+
+    <path d="M170 80 C350 15 690 25 850 70" />
+
+    <path d="M920 145 C895 185 850 198 810 205" />
+  </g>
+</svg>
+
+
+    <span className="relative z-10">
+      Perfeição!
+    </span>
+  </span>
+</h1>
+
+            </div>
             <p className="mt-6 max-w-md text-lg text-muted-foreground">Casquinha crocante, miolo macio e muito chocolate. Brownies feitos à mão, do jeito que a gente gosta de comer.</p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link to="/" hash="produtos" className={brandButton({ size: "lg" })}>Conhecer os produtos <ArrowRight className="h-5 w-5" /></Link>
