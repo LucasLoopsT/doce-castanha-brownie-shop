@@ -4,7 +4,7 @@ import { getAdminSession, safeEqual } from "./admin-auth.server";
 
 // Credenciais ficam em segredos do servidor (ADMIN_EMAIL / ADMIN_PASSWORD), nunca no frontend.
 export const adminLogin = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ email: z.string().trim().email().max(255), password: z.string().min(1).max(200) }).parse(d))
+  .validator((d) => z.object({ email: z.string().trim().email().max(255), password: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {
     const email = process.env["ADMIN_EMAIL"] ?? "";
     const password = process.env["ADMIN_PASSWORD"] ?? "";
