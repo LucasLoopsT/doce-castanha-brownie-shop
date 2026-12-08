@@ -9,6 +9,8 @@ import { StoreLayout } from "@/components/store/StoreLayout";
 import { CATEGORIES, PHOTOS } from "@/data/products";
 import { cn } from "@/lib/utils";
 import { useProducts } from "@/store/products";
+import { useStoreSettings } from "@/store/settings";
+import { THEME_DECOR } from "@/themes";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { q?: string; cat?: string } => {
@@ -34,6 +36,7 @@ function Home() {
   const { q = "", cat } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { products } = useProducts();
+  const decor = THEME_DECOR[useStoreSettings().theme];
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -114,12 +117,12 @@ function Home() {
           <div className="relative mx-auto w-full max-w-lg">
             <div className="checker absolute -right-6 -top-6 h-40 w-40 sm:h-56 sm:w-56" aria-hidden />
             <div className="relative rotate-2 border-2 border-primary bg-white p-3 shadow-block-brown">
-              <img src={PHOTOS.pack} alt="Brownies Doce Castanha embalados" fetchPriority="high" className="aspect-[4/5] w-full object-cover" />
+              <img src={decor.heroImage ?? PHOTOS.pack} alt="Brownies Doce Castanha embalados" fetchPriority="high" className="aspect-[4/5] w-full object-cover" />
             </div>
             <div className="absolute -bottom-10 -left-6 w-40 -rotate-6 border-2 border-primary bg-background p-2 shadow-block sm:w-52">
               <Mascot className="animate-ride w-full" />
             </div>
-            <div className="absolute -right-3 bottom-16 grid h-24 w-24 rotate-12 place-items-center rounded-full border-2 border-primary bg-secondary text-center font-display text-xs uppercase leading-tight text-secondary-foreground">100%<br />artesanal</div>
+            <div className="absolute -right-3 bottom-16 grid h-24 w-24 rotate-12 place-items-center rounded-full border-2 border-primary bg-secondary text-center font-display text-xs uppercase leading-tight text-secondary-foreground">{decor.badge}</div>
           </div>
         </div>
       </section>

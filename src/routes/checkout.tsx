@@ -10,7 +10,8 @@ import { cityLabel, DELIVERY_CITIES, deliveryFee } from "@/data/delivery";
 import { EMPTY_ORDER_FORM, orderFormSchema, PAYMENT_LABELS, type OrderForm } from "@/data/order";
 import { formatPrice } from "@/data/products";
 import { cn } from "@/lib/utils";
-import { feeLabel, formatAddress, submitOrder } from "@/services/orderService";
+import { feeLabel, formatAddress, OrderError, submitOrder } from "@/services/orderService";
+import { useStoreSettings } from "@/store/settings";
 import { useCart } from "@/store/cart";
 
 export const Route = createFileRoute("/checkout")({
@@ -41,6 +42,7 @@ function Steps({ step }: { step: 1 | 2 }) {
 function CheckoutPage() {
   const { lines, subtotal, clear } = useCart();
   const navigate = useNavigate();
+  const { isOpen, ready: settingsReady } = useStoreSettings();
   const [step, setStep] = useState<1 | 2>(1);
   const [data, setData] = useState<OrderForm | null>(null);
   const [sending, setSending] = useState(false);
@@ -77,8 +79,8 @@ function CheckoutPage() {
       const order = await submitOrder(data, lines.map((l) => ({ productId: l.product.id, name: l.product.name, unitPrice: l.product.price, quantity: l.quantity, total: l.total })));
       clear();
       void navigate({ to: "/pedido/$id", params: { id: order.id } });
-    } catch {
-      setSendError("Não conseguimos enviar seu pedido agora. Tente novamente em instantes.");
+    } catch (e) {
+      setSendError(e instanceof OrderError ? e.message : "Não conseguimos enviar seu pedido agora. Tente novamente em instantes.");
       setSending(false);
     }
   };
@@ -184,10 +186,11 @@ function CheckoutPage() {
                   {data.notes && <Info label="Observações" value={data.notes} />}
                 </dl>
               </div>
+              {settingsReady && !isOpen && <p role="alert" className="border-2 border-secondary bg-white px-4 py-3 text-sm font-bold text-secondary">Os pedidos foram suspensos: a loja acabou de fechar. Você pode tentar novamente quando ela reabrir.</p>}
               {sendError && <p role="alert" className="border-2 border-destructive bg-white px-4 py-3 text-sm font-bold text-destructive">{sendError}</p>}
               <div className="flex flex-wrap gap-4">
                 <button type="button" disabled={sending} className={brandButton({ variant: "cream", size: "lg" })} onClick={() => setStep(1)}>Corrigir dados</button>
-                <button type="button" disabled={sending} className={brandButton({ size: "lg" })} onClick={() => void confirm()}>
+                <button type="button" disabled={sending || !isOpen} className={brandButton({ size: "lg" })} onClick={() => void confirm()}>
                   {sending ? <><Loader2 className="h-5 w-5 animate-spin" /> Enviando…</> : "Confirmar pedido"}
                 </button>
               </div>

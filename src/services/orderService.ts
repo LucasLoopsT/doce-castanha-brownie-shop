@@ -1,15 +1,13 @@
 import { STORE_CONFIG } from "@/config/store";
+import type { Json } from "@/integrations/supabase/types";
 import { cityLabel, deliveryFee } from "@/data/delivery";
 import { PAYMENT_LABELS, type Order, type OrderForm, type OrderItem } from "@/data/order";
 import { formatPrice } from "@/data/products";
 
 /**
- * Pedidos. Hoje: registro no navegador (localStorage) + envio ao WhatsApp simulado.
- * Para a infraestrutura real, implemente só `notifyOwner` (POST no endpoint) e
- * troque `saveOrder`/`getOrder` por chamadas à API, mantendo as assinaturas.
+ * Pedidos: registrados no Lovable Cloud via create_order. O envio ao WhatsApp da
+ * responsável é simulado em `notifyOwner` até existir o endpoint (STORE_CONFIG).
  */
-const KEY = "dc:orders:v1";
-
 export function buildOrder(id: string, customer: OrderForm, items: OrderItem[], createdAt: string): Order {
   const subtotal = items.reduce((s, i) => s + i.total, 0);
   const fee = deliveryFee(customer.method, customer.city);
@@ -80,23 +78,44 @@ export async function notifyOwner(order: Order): Promise<void> {
   if (!res.ok) throw new Error("Falha ao enviar o pedido");
 }
 
-function readAll(): Order[] {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? "[]") as Order[]; } catch { return []; }
-}
-function saveOrder(o: Order) {
-  localStorage.setItem(KEY, JSON.stringify([...readAll().filter((x) => x.id !== o.id), o]));
-}
+// Última confirmação fica na sessão do navegador só para exibir a tela de sucesso.
+// A fonte oficial dos pedidos é o banco do Lovable Cloud.
+const SESSION_KEY = "dc:last-order";
 export function getOrder(id: string): Order | undefined {
-  return readAll().find((o) => o.id === id);
+  try {
+    const o = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? "null") as Order | null;
+    return o && o.id === id ? o : undefined;
+  } catch { return undefined; }
 }
 
-/** Registra o pedido e dispara o envio automático. Só resolve quando o envio foi concluído. */
+export class OrderError extends Error {
+  constructor(public reason: "STORE_CLOSED" | "UNAVAILABLE" | "INVALID" | "NETWORK", message: string) { super(message); }
+}
+
+/**
+ * Registra o pedido no banco (função create_order: confere loja aberta, preços e frete)
+ * e então dispara o envio automático à responsável. Só resolve quando ambos concluem.
+ */
 export async function submitOrder(customer: OrderForm, items: OrderItem[]): Promise<Order> {
-  const id = `DC${Date.now().toString(36).toUpperCase().slice(-6)}`;
-  const order = buildOrder(id, customer, items, new Date().toISOString());
-  saveOrder(order);
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data, error } = await supabase.rpc("create_order", {
+    customer: customer as unknown as Json,
+    cart: items.map((i) => ({ product_id: i.productId, quantity: i.quantity })) as unknown as Json,
+  });
+  if (error) {
+    const m = error.message;
+    if (m.includes("STORE_CLOSED")) throw new OrderError("STORE_CLOSED", "A loja não está aceitando pedidos no momento.");
+    if (m.includes("UNAVAILABLE")) throw new OrderError("UNAVAILABLE", "Um dos produtos ficou indisponível. Revise seu carrinho.");
+    if (/INVALID|EMPTY/.test(m)) throw new OrderError("INVALID", "Confira os dados do pedido e tente novamente.");
+    throw new OrderError("NETWORK", "Não conseguimos enviar seu pedido agora. Tente novamente em instantes.");
+  }
+  const row = data as unknown as { code: string; created_at: string; items: OrderItem[]; subtotal: number; delivery_fee: number | null; total: number };
+  const order: Order = {
+    id: row.code, createdAt: row.created_at, customer, items: row.items.map((i) => ({ ...i, unitPrice: Number(i.unitPrice), total: Number(i.total) })),
+    subtotal: Number(row.subtotal), deliveryFee: row.delivery_fee === null ? null : Number(row.delivery_fee), total: Number(row.total), notified: false,
+  };
   await notifyOwner(order);
   const done = { ...order, notified: true };
-  saveOrder(done);
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(done));
   return done;
 }

@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { SEED_PRODUCTS } from "@/data/products";
 import type { Product, ProductInput } from "@/data/types";
 import { productService } from "@/services/productService";
 
@@ -13,11 +12,11 @@ interface Ctx {
 const ProductsContext = createContext<Ctx | null>(null);
 
 export function ProductsProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
+  const [products, setProducts] = useState<Product[]>([]);
   const [ready, setReady] = useState(false);
   const refresh = useCallback(async () => setProducts(await productService.list()), []);
   useEffect(() => {
-    void refresh().then(() => setReady(true));
+    refresh().catch(() => setProducts([])).finally(() => setReady(true));
   }, [refresh]);
 
   const value: Ctx = {

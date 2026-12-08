@@ -7,6 +7,7 @@ import { StoreLayout } from "@/components/store/StoreLayout";
 import { formatPrice } from "@/data/products";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/store/cart";
+import { useStoreSettings } from "@/store/settings";
 
 export const Route = createFileRoute("/carrinho")({
   head: () => ({
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/carrinho")({
 function CartPage() {
   const { lines, subtotal, setQty, remove } = useCart();
   const shipping = 0;
+  const { isOpen } = useStoreSettings();
 
   return (
     <StoreLayout>
@@ -68,7 +70,11 @@ function CartPage() {
               </dl>
               <div className="checker-sm my-5 h-3.5 opacity-60" aria-hidden />
               <div className="flex items-end justify-between"><span className="font-display uppercase">Total</span><span className="font-display text-3xl">{formatPrice(subtotal + shipping)}</span></div>
-              <Link to="/checkout" className={cn(brandButton({ variant: "brown", size: "lg" }), "mt-6 w-full border-background")}>Prosseguir com o pedido</Link>
+              {isOpen ? (
+                <Link to="/checkout" className={cn(brandButton({ variant: "brown", size: "lg" }), "mt-6 w-full border-background")}>Prosseguir com o pedido</Link>
+              ) : (
+                <button type="button" disabled className={cn(brandButton({ variant: "brown", size: "lg" }), "mt-6 w-full border-background")}>Loja fechada no momento</button>
+              )}
               <Link to="/" hash="produtos" className={cn(brandButton({ variant: "cream" }), "mt-4 w-full")}>Continuar comprando</Link>
             </aside>
           </div>

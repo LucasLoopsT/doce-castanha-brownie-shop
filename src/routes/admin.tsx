@@ -1,9 +1,10 @@
-import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { ExternalLink, LayoutDashboard, LogOut, Package } from "lucide-react";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { ClipboardList, ExternalLink, LayoutDashboard, Loader2, LogOut, Package, Settings2 } from "lucide-react";
+import { useEffect } from "react";
 import { CheckerStrip } from "@/components/brand/Checker";
 import { Logo } from "@/components/brand/Logo";
-import { adminLogout, getAdmin } from "@/lib/admin-auth.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { useAdmin } from "@/store/admin-auth";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -17,23 +18,28 @@ export const Route = createFileRoute("/admin")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  beforeLoad: async () => {
-    const admin = await getAdmin();
-    if (!admin) throw redirect({ to: "/login" });
-    return { admin };
-  },
+  ssr: false,
   component: AdminLayout,
 });
 
 const NAV = [
   { to: "/admin", label: "Visão geral", icon: LayoutDashboard, exact: true },
+  { to: "/admin/pedidos", label: "Pedidos", icon: ClipboardList, exact: false },
   { to: "/admin/produtos", label: "Produtos", icon: Package, exact: false },
+  { to: "/admin/loja", label: "Loja e tema", icon: Settings2, exact: false },
 ] as const;
 
 function AdminLayout() {
-  const { admin } = Route.useRouteContext();
-  const logout = useServerFn(adminLogout);
+  const admin = useAdmin();
   const navigate = useNavigate();
+  const logout = () => supabase.auth.signOut();
+  useEffect(() => {
+    if (admin.status === "signed-out") void navigate({ to: "/login" });
+    if (admin.status === "not-admin") void supabase.auth.signOut();
+  }, [admin.status, navigate]);
+  if (admin.status !== "admin") {
+    return <div className="grid min-h-screen place-items-center text-primary"><Loader2 className="h-8 w-8 animate-spin" aria-label="Verificando acesso" /></div>;
+  }
   return (
     <div className="min-h-screen bg-muted/40 lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
       <aside className="flex flex-col bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-screen">

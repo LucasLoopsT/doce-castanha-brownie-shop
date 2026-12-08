@@ -10,6 +10,7 @@ import { categoryLabel, formatPrice } from "@/data/products";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/store/cart";
 import { useProducts } from "@/store/products";
+import { useStoreSettings } from "@/store/settings";
 
 export const Route = createFileRoute("/produto/$id")({
   head: () => ({
@@ -29,6 +30,7 @@ function ProductPage() {
   const { id } = Route.useParams();
   const { products, ready } = useProducts();
   const { add } = useCart();
+  const { isOpen } = useStoreSettings();
   const navigate = useNavigate();
   const product = products.find((p) => p.id === id);
   const [qty, setQty] = useState(1);
@@ -81,7 +83,7 @@ function ProductPage() {
             {product.available ? (
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <QuantityControl value={qty} onChange={setQty} />
-                <button type="button" className={brandButton({ size: "lg" })} onClick={() => { add(product.id, qty); setOpen(true); }}>Adicionar ao carrinho</button>
+                <button type="button" disabled={!isOpen} className={brandButton({ size: "lg" })} onClick={() => { add(product.id, qty); setOpen(true); }}>{isOpen ? "Adicionar ao carrinho" : "Loja fechada"}</button>
               </div>
             ) : (
               <p className="mt-8 inline-block border-2 border-secondary px-4 py-3 font-display uppercase text-secondary">Esgotado no momento</p>

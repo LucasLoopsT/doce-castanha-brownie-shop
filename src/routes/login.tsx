@@ -1,13 +1,13 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader2, Lock } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { brandButton } from "@/components/brand/BrandButton";
 import { CheckerStrip } from "@/components/brand/Checker";
 import { Field, TextInput } from "@/components/brand/Field";
 import { Logo, Mascot } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
-import { adminLogin, getAdmin } from "@/lib/admin-auth.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { useAdmin } from "@/store/admin-auth";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -21,15 +21,13 @@ export const Route = createFileRoute("/login")({
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  beforeLoad: async () => {
-    if (await getAdmin()) throw redirect({ to: "/admin" });
-  },
   component: LoginPage,
 });
 
 function LoginPage() {
-  const login = useServerFn(adminLogin);
   const navigate = useNavigate();
+  const admin = useAdmin();
+  useEffect(() => { if (admin.status === "admin") void navigate({ to: "/admin" }); }, [admin.status, navigate]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -42,9 +40,11 @@ function LoginPage() {
     if (!password) return setError("Informe a senha.");
     setLoading(true);
     try {
-      const res = await login({ data: { email, password } });
-      if (res.ok) return void navigate({ to: "/admin" });
-      setError("E-mail ou senha incorretos.");
+      const { data, error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (err || !data.session) { setError("E-mail ou senha incorretos."); setLoading(false); return; }
+      const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", data.session.user.id).eq("role", "admin").maybeSingle();
+      if (!role) { await supabase.auth.signOut(); setError("Esta conta não tem acesso administrativo."); setLoading(false); return; }
+      return void navigate({ to: "/admin" });
     } catch {
       setError("Não foi possível entrar agora. Tente novamente.");
     }

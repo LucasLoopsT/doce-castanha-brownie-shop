@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CartItem, Product } from "@/data/types";
 import { useProducts } from "./products";
+import { useStoreSettings } from "./settings";
 
 const KEY = "dc:cart:v1";
 
@@ -24,6 +25,7 @@ export function addToItems(items: CartItem[], id: string, qty: number): CartItem
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { products } = useProducts();
+  const { isOpen } = useStoreSettings();
   const [items, setItems] = useState<CartItem[]>([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -51,7 +53,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     lines,
     count: lines.reduce((s, l) => s + l.quantity, 0),
     subtotal: lines.reduce((s, l) => s + l.total, 0),
-    add: (id, qty) => setItems((p) => addToItems(p, id, qty)),
+    add: (id, qty) => isOpen && setItems((p) => addToItems(p, id, qty)),
     setQty: (id, qty) =>
       setItems((p) => (qty <= 0 ? p.filter((i) => i.productId !== id) : p.map((i) => (i.productId === id ? { ...i, quantity: qty } : i)))),
     remove: (id) => setItems((p) => p.filter((i) => i.productId !== id)),

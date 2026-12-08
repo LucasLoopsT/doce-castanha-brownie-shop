@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, Package, Plus, Store, XCircle } from "lucide-react";
 import { brandButton } from "@/components/brand/BrandButton";
+import { StoreOpenToggle } from "@/components/admin/StoreOpenToggle";
 import { CATEGORIES } from "@/data/products";
+import { countOrders } from "@/data/orderStatus";
+import { useAdminOrders } from "@/store/admin-orders";
 import { useProducts } from "@/store/products";
 
 export const Route = createFileRoute("/admin/")({
@@ -11,6 +14,8 @@ export const Route = createFileRoute("/admin/")({
 
 function Dashboard() {
   const { products, ready } = useProducts();
+  const { orders, ready: ordersReady } = useAdminOrders();
+  const oc = countOrders(orders);
   const total = products.length;
   const active = products.filter((p) => p.available).length;
   const off = total - active;
@@ -40,6 +45,18 @@ function Dashboard() {
           </div>
         ))}
       </div>
+      <StoreOpenToggle />
+      <section className="border-2 border-primary bg-white p-5">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <h2 className="text-xl uppercase text-primary">Pedidos</h2>
+          <Link to="/admin/pedidos" className={brandButton({ variant: "cream", size: "sm" })}>Ver pedidos</Link>
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-primary sm:grid-cols-4">
+          {[["Recebidos", oc.total], ["Em aberto", oc.open], ["Finalizados", oc.done], ["Cancelados", oc.canceled]].map(([l, v]) => (
+            <div key={l} className="border-l-4 border-secondary pl-3"><dt className="text-xs uppercase">{l}</dt><dd className="font-display text-3xl">{ordersReady ? v : "–"}</dd></div>
+          ))}
+        </dl>
+      </section>
       <section className="border-2 border-primary bg-white p-5">
         <h2 className="text-xl uppercase text-primary">Por categoria</h2>
         <ul className="mt-4 space-y-3">
