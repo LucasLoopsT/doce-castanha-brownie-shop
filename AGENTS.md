@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Data lives in Lovable Cloud (products, orders, store_settings); called from the browser with RLS because the site is also hosted on GitHub Pages (no server functions there).
+- Orders are created only via the `create_order` RPC, which re-checks store open, prices and fees; keep fees in sync with src/data/delivery.ts.
+- Admin = Cloud Auth + `user_roles` (first account becomes admin; public sign-up disabled). Admin routes are `ssr: false` client-guarded; RLS is the real protection.
+- Themes are token overrides under `[data-theme]` in src/styles.css, listed in src/themes; never per-component color conditionals.
+- Owner WhatsApp notification is the `notifyOwner` stub in src/services/orderService.ts, configured in src/config/store.ts.
