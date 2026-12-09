@@ -31,10 +31,21 @@ export function ProductFormDialog({ open, onOpenChange, product, onSubmit }: {
   const onFile = (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) return setError("image", { message: "Escolha um arquivo de imagem" });
-    if (file.size > 1_500_000) return setError("image", { message: "Imagem até 1,5 MB" });
-    const reader = new FileReader();
-    reader.onload = () => setValue("image", String(reader.result), { shouldValidate: true });
-    reader.readAsDataURL(file);
+    if (file.size > 10_000_000) return setError("image", { message: "Imagem até 10 MB" });
+    // Reduz para 900 px em JPEG antes de salvar no banco.
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      setValue("image", canvas.toDataURL("image/jpeg", 0.82), { shouldValidate: true });
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => setError("image", { message: "Não foi possível ler a imagem" });
+    img.src = url;
   };
 
   return (
