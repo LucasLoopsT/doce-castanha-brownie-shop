@@ -1,0 +1,16 @@
+# Dependências e build
+node_modules/
+dist/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dados do driver local (STORAGE_DRIVER=file). Em produção os dados ficam no repositório do GitHub.
+/data/
+
+# Logs e temporários
+*.log
+*.tmp
+.DS_Store
