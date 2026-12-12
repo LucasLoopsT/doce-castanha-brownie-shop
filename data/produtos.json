@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ec705e65-4370-41de-9efd-959ca1e26517",
+    "name": "Brownie Tradicional",
+    "description": "Este é o nosso famoso brownie tradicional, clássico, uma delícia!",
+    "price": 8,
+    "category": "classicos",
+    "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1000&q=80",
+    "gallery": [],
+    "status": "disponivel"
+  }
+]
