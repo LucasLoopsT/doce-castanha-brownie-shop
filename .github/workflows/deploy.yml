@@ -21,6 +21,10 @@ jobs:
     name: Build application
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: frontend
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,7 +44,7 @@ jobs:
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .output/public
+          path: frontend/.output/public
 
   deploy:
     name: Deploy to GitHub Pages
