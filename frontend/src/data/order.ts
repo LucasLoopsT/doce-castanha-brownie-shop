@@ -56,6 +56,10 @@ export interface Order {
   deliveryFee: number | null;
   total: number;
   notified: boolean;
+  numero?: number;
+  status?: string;
+  history?: { status: string; em: string }[];
+  chave?: string;
 }
 
 export const PAYMENT_LABELS: Record<OrderForm["payment"], string> = { pix: "Pix", dinheiro: "Dinheiro", cartao: "Cartão" };

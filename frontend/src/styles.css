@@ -112,6 +112,7 @@
   --sidebar-border: oklch(0.45 0.06 165);
   --sidebar-ring: oklch(0.43 0.065 45);
   --white: oklch(1 0 0);
+  --scribble: #789b89; /* rabisco do título */
   --shadow-block: 5px 5px 0 0 var(--primary);
   --shadow-block-brown: 5px 5px 0 0 var(--secondary);
 }
@@ -124,11 +125,14 @@
   --popover-foreground: oklch(0.4 0.15 25);
   --primary: oklch(0.4 0.15 25);
   --primary-foreground: oklch(0.97 0.018 85);
-  --secondary: oklch(0.36 0.075 165);
+  --secondary: #8a5e16; /* dourado */
   --secondary-foreground: oklch(0.97 0.018 85);
+  --scribble: color-mix(in oklab, #8a5e16 55%, transparent);
+  --pine: oklch(0.38 0.07 160); /* verde só nos detalhes (árvores) */
   --muted: oklch(0.93 0.025 80);
   --muted-foreground: oklch(0.45 0.08 25);
-  --accent: oklch(0.36 0.075 165);
+  --accent: #8a5e16;
+  --ring: #8a5e16;
   --border: oklch(0.4 0.15 25);
   --input: oklch(0.4 0.15 25);
   --sidebar: oklch(0.4 0.15 25);
@@ -136,6 +140,15 @@
   --sidebar-accent: oklch(0.34 0.13 25);
   --sidebar-border: oklch(0.5 0.13 25);
 }
+
+/* Decoração de Natal: escondida fora do tema. */
+.natal-only { display: none; }
+[data-theme="natal"] .natal-only { display: block; }
+/* Mascote e logo são tinta verde sobre transparência: no Natal ficam vermelhos. */
+[data-theme="natal"] .ink { filter: hue-rotate(-150deg) saturate(1.5) brightness(1.1); }
+.snowfall i { position: absolute; top: -12px; border-radius: 9999px; background: #fff; border: 1.5px solid var(--primary); opacity: .9; animation: snow linear infinite; }
+@keyframes snow { 0% { transform: translate(0, -5vh); } 50% { transform: translate(28px, 50vh); } 100% { transform: translate(-12px, 105vh); } }
+@media (prefers-reduced-motion: reduce) { .snowfall { display: none !important; } }
 
 @layer base {
   * {

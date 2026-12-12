@@ -36,7 +36,7 @@ function AdminProducts() {
   }, [products, q]);
 
   const save = async (v: ProductFormValues) => {
-    const input = { name: v.name, description: v.description, price: parsePrice(v.price), category: v.category, image: v.image, available: v.available };
+    const input = { name: v.name, description: v.description, price: parsePrice(v.price), category: v.category, image: v.image, status: v.status };
     try {
       if (editing) { await update(editing.id, input); toast.success("Produto atualizado"); }
       else { await create(input); toast.success("Produto cadastrado"); }
@@ -77,9 +77,9 @@ function AdminProducts() {
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((p) => (
             <li key={p.id} className="flex flex-col border-2 border-primary bg-white">
-              <div className="relative aspect-[4/3] border-b-2 border-primary bg-muted">
-                <img src={p.image} alt={p.name} loading="lazy" className={cn("h-full w-full object-cover", !p.available && "grayscale")} />
-                <span className={cn("absolute left-3 top-3 px-2 py-1 font-display text-[11px] uppercase", p.available ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{p.available ? "Disponível" : "Esgotado"}</span>
+              <div className="relative h-70 border-b-2 border-primary bg-muted">
+                <img src={p.image} alt={p.name} loading="lazy" className={cn("h-full w-full object-cover", p.status !== "disponivel" && "grayscale")} />
+                <span className={cn("absolute left-3 top-3 px-2 py-1 font-display text-[11px] uppercase", p.status === "disponivel" ? "bg-primary text-primary-foreground" : p.status === "esgotado" ? "bg-secondary text-secondary-foreground" : "bg-white text-primary")}>{{ disponivel: "Disponível", esgotado: "Esgotado", rascunho: "Rascunho" }[p.status]}</span>
               </div>
               <div className="flex flex-1 flex-col p-4">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">

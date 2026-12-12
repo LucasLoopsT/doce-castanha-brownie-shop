@@ -1,5 +1,5 @@
-import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ExternalLink, LayoutDashboard, Loader2, LogOut, Package } from "lucide-react";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { ClipboardList, ExternalLink, LayoutDashboard, Loader2, LogOut, Package, Settings2 } from "lucide-react";
 import { useEffect } from "react";
 import { CheckerStrip } from "@/components/brand/Checker";
 import { Logo } from "@/components/brand/Logo";
@@ -25,14 +25,14 @@ export const Route = createFileRoute("/admin")({
 const NAV = [
   { to: "/admin", label: "Visão geral", icon: LayoutDashboard, exact: true },
   { to: "/admin/produtos", label: "Produtos", icon: Package, exact: false },
+  { to: "/admin/pedidos", label: "Pedidos", icon: ClipboardList, exact: false },
+  { to: "/admin/loja", label: "Loja e tema", icon: Settings2, exact: false },
 ] as const;
 
 function AdminLayout() {
   const admin = useAdmin();
   const navigate = useNavigate();
   const logout = async () => sair();
-  // Pedidos e Loja ainda dependem do login do Lovable Cloud: ficam pausados neste MVP.
-  const paused = useRouterState({ select: (s) => /\/admin\/(pedidos|loja)\/?$/.test(s.location.pathname) });
   useEffect(() => {
     if (admin.status === "signed-out") void navigate({ to: "/login" });
   }, [admin.status, navigate]);
@@ -42,7 +42,7 @@ function AdminLayout() {
   return (
     <div className="min-h-screen bg-muted/40 lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
       <aside className="flex flex-col bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-screen">
-        <div className="flex items-center justify-between gap-3 p-4 lg:block">
+        <div className="cursor-pointer flex items-center justify-between gap-3 p-4 lg:block">
           <Link to="/admin" className="inline-block bg-background p-2"><Logo className="h-10 lg:h-14" /></Link>
           <button type="button" onClick={async () => { await logout(); void navigate({ to: "/login" }); }} className="inline-flex items-center gap-2 text-sm lg:hidden"><LogOut className="h-4 w-4" /> Sair</button>
         </div>
@@ -55,13 +55,13 @@ function AdminLayout() {
           ))}
           <a href="/" target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-3 px-3 py-2.5 font-display text-sm uppercase hover:bg-sidebar-accent"><ExternalLink className="h-4 w-4" /> Ver loja</a>
         </nav>
-        <div className="mt-auto hidden border-t border-sidebar-border p-4 text-xs lg:block">
+        <div className="cursor-pointer mt-auto hidden border-t border-sidebar-border p-4 text-xs lg:block">
           <p className="truncate opacity-80">{admin.email}</p>
           <button type="button" onClick={async () => { await logout(); void navigate({ to: "/login" }); }} className="mt-3 inline-flex items-center gap-2 font-display uppercase hover:underline"><LogOut className="h-4 w-4" /> Sair</button>
         </div>
         <CheckerStrip small className="hidden opacity-70 lg:block" />
       </aside>
-      <main className="min-w-0 p-4 sm:p-8">{paused ? <p className="border-2 border-dashed border-primary bg-white p-8 text-primary">Esta área ainda não foi migrada para a nova API.</p> : <Outlet />}</main>
+      <main className="min-w-0 p-4 sm:p-8"><Outlet /></main>
     </div>
   );
 }

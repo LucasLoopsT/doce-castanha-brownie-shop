@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Instagram, Mail, MessageCircle, Search } from "lucide-react";
 import { useMemo } from "react";
 import { brandButton } from "@/components/brand/BrandButton";
+import { CandyCane, SantaHat, Snowflake, Tree } from "@/components/brand/Christmas";
 import { CheckerStrip, Marquee } from "@/components/brand/Checker";
 import { Mascot } from "@/components/brand/Logo";
 import { ProductCard } from "@/components/store/ProductCard";
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { q = "", cat } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { products } = useProducts();
+  const { products, ready } = useProducts();
   const decor = THEME_DECOR[useStoreSettings().theme];
 
   const filtered = useMemo(() => {
@@ -83,7 +84,7 @@ function Home() {
   xmlns="http://www.w3.org/2000/svg"
 >
   <g
-    stroke="#789B89"
+    stroke="var(--scribble)"
     strokeWidth="6"
     strokeLinecap="round"
     strokeLinejoin="round"
@@ -115,6 +116,8 @@ function Home() {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-lg">
+            <SantaHat className="absolute -left-7 -top-10 z-10 h-24 w-20 -rotate-6" />
+            <Tree className="absolute -bottom-14 -right-4 z-10 h-20 w-20 rotate-6" />
             <div className="checker absolute -right-6 -top-6 h-40 w-40 sm:h-56 sm:w-56" aria-hidden />
             <div className="relative rotate-2 border-2 border-primary bg-white p-3 shadow-block-brown">
               <img src={decor.heroImage ?? PHOTOS.pack} alt="Brownies Doce Castanha embalados" fetchPriority="high" className="aspect-[4/5] w-full object-cover" />
@@ -127,13 +130,13 @@ function Home() {
         </div>
       </section>
 
-      <Marquee words={["Brownies artesanais", "Muito chocolate", "Feito à mão", "Casquinha crocante", "Miolo macio"]} />
+      <Marquee words={decor.marquee ?? ["Brownies artesanais", "Muito chocolate", "Feito à mão", "Casquinha crocante", "Miolo macio"]} />
 
       {/* Produtos */}
       <section id="produtos" className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <p className="font-display text-sm uppercase text-secondary">O cardápio</p>
+            <p className="flex items-center gap-2 font-display text-sm uppercase text-secondary"><CandyCane className="h-7 w-5" /><Snowflake className="h-6 w-6" /> O cardápio</p>
             <h2 className="mt-2 text-5xl uppercase text-primary sm:text-6xl">Escolha<br className="sm:hidden" /> o seu favorito</h2>
           </div>
           <label className="flex h-12 w-full items-center gap-2 border-2 border-primary bg-white px-3 lg:w-80">
@@ -155,9 +158,11 @@ function Home() {
           })}
         </div>
 
-        {filtered.length === 0 ? (
+        {!ready ? (
+          <p className="mt-12 text-center text-muted-foreground">Carregando o cardápio…</p>
+        ) : filtered.length === 0 ? (
           <div className="mt-12 flex flex-col items-center border-2 border-dashed border-primary p-10 text-center">
-            <Mascot className="h-28 w-28" />
+            <Mascot version="404" className="h-28 w-28" />
             <p className="mt-4 font-display text-2xl uppercase text-primary">Nenhum brownie encontrado</p>
             <button type="button" onClick={() => setSearch({ q: undefined, cat: undefined })} className={cn(brandButton({ variant: "cream", size: "sm" }), "mt-5")}>Limpar filtros</button>
           </div>

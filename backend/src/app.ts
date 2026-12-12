@@ -3,6 +3,10 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { Config } from './config/env';
 import { createApiRouter } from './routes';
+import { createCatalogoRouter } from './routes/catalogo';
+import { createPedidosRouter } from './routes/pedidos';
+import { produtosNoSupabase, supabaseAtivo } from './services/supabase';
+import { createCatalogo, publicarAoGravar } from './services/catalogo';
 import { resources as resourcesPadrao } from './resources/registry';
 import type { AnyResource } from './resources/define';
 import { createAuthService } from './services/authService';
@@ -22,7 +26,12 @@ export function createServices(config: Config, resources: AnyResource[] = resour
   const colecoes: Record<string, Collection<any>> = {};
   for (const r of resources) colecoes[r.nome] = sobrescrever.colecoes?.[r.nome] ?? createCollectionFor(config.storage, r.nome);
 
+  if (colecoes.produtos && supabaseAtivo()) colecoes.produtos = produtosNoSupabase();
+  const catalogo = createCatalogo(config.storage, colecoes.produtos);
+  if (colecoes.produtos) colecoes.produtos = publicarAoGravar(colecoes.produtos, catalogo.publicar);
+
   return {
+    catalogo,
     auth: createAuthService({ jwtSecret: config.auth.jwtSecret, expiresIn: config.auth.jwtExpiresIn, adminEmails: config.auth.adminEmails }),
     codes: createCodeService({
       secret: config.auth.jwtSecret, ttlMs: config.auth.codeTtlMs, maxAttempts: config.auth.maxAttempts, cooldownMs: config.auth.resendCooldownMs,
@@ -62,6 +71,8 @@ export function createApp(config: Config, services?: Services, resources: AnyRes
   });
 
   app.use(express.json({ limit: '100kb' }));
+  app.use('/api', createCatalogoRouter(s.auth, s.catalogo));
+  app.use('/api', createPedidosRouter(s.auth, s.catalogo, s.colecoes.produtos));
   app.use('/api', createApiRouter({
     auth: s.auth, codes: s.codes, mailer: s.mailer, colecoes: s.colecoes, resources,
     appName: config.appName, codeTtlMin: Math.round(config.auth.codeTtlMs / 60_000),

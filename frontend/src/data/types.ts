@@ -1,5 +1,7 @@
 export type Category = "classicos" | "recheados" | "especiais" | "kits";
 
+export type ProductStatus = "disponivel" | "esgotado" | "rascunho";
+
 export interface Product {
   id: string;
   name: string;
@@ -8,7 +10,7 @@ export interface Product {
   category: Category;
   image: string;
   gallery: string[];
-  available: boolean;
+  status: ProductStatus;
 }
 
 export type ProductInput = Omit<Product, "id" | "gallery"> & { gallery?: string[] };

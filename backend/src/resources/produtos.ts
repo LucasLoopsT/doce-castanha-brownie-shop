@@ -9,12 +9,19 @@ export interface Produto {
   category: 'classicos' | 'recheados' | 'especiais' | 'kits';
   image: string;
   gallery: string[];
-  available: boolean;
+  status: 'disponivel' | 'esgotado' | 'rascunho';
+}
+
+/** Registros antigos tinham `available` em vez de `status`. */
+export function normalizar(p: Produto): Produto {
+  const { available, ...resto } = p as Produto & { available?: boolean };
+  return { ...resto, status: p.status ?? (available === false ? 'esgotado' : 'disponivel') };
 }
 
 export const produtos = defineResource<Produto>({
   nome: 'produtos',
-  leitura: 'publica',
+  leitura: 'admin', // o público só lê o catálogo, que não tem rascunhos
+  paraApi: normalizar,
   schema: {
     name: { tipo: 'texto', max: 80, obrigatorio: true },
     description: { tipo: 'texto', max: 600, obrigatorio: true },
@@ -22,6 +29,6 @@ export const produtos = defineResource<Produto>({
     category: { tipo: 'enum', valores: ['classicos', 'recheados', 'especiais', 'kits'], obrigatorio: true },
     image: { tipo: 'texto', max: 500, obrigatorio: true },
     gallery: { tipo: 'lista', maxItens: 5, maxTexto: 500 },
-    available: { tipo: 'booleano', padrao: true },
+    status: { tipo: 'enum', valores: ['disponivel', 'esgotado', 'rascunho'], padrao: 'rascunho' },
   },
 });

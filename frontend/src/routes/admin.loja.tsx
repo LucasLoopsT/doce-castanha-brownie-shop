@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { StoreOpenToggle } from "@/components/admin/StoreOpenToggle";
 import { fieldClass } from "@/components/brand/Field";
-import { useStoreSettings } from "@/store/settings";
+import { useAdminStore } from "@/store/admin-store";
 import { isTheme, THEMES } from "@/themes";
 
 export const Route = createFileRoute("/admin/loja")({
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/admin/loja")({
 });
 
 function StorePage() {
-  const { theme, ready, save } = useStoreSettings();
+  const { theme, ready, save } = useAdminStore();
   const [saving, setSaving] = useState(false);
   const change = async (v: string) => {
     if (!isTheme(v)) return;
@@ -30,7 +30,7 @@ function StorePage() {
       <StoreOpenToggle />
       <section className="border-2 border-primary bg-white p-5">
         <h2 className="text-xl uppercase text-primary">Tema da loja</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Muda as cores e detalhes do site para todos os visitantes, na hora.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Muda as cores e detalhes do site para todos os visitantes em poucos minutos.</p>
         <label className="mt-4 block"><span className="sr-only">Tema da loja</span>
           <select className={fieldClass} value={theme} disabled={!ready || saving} onChange={(e) => void change(e.target.value)}>
             {THEMES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}

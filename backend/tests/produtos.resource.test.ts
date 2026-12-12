@@ -19,9 +19,14 @@ test('produtos: CRUD completo e protegido', async () => {
     const criado = await req('POST', '/api/admin/produtos', novo);
     assert.equal(criado.status, 201);
     const { id } = (await criado.json()) as { id: string };
-    const editado = await req('PUT', `/api/admin/produtos/${id}`, { available: false });
-    assert.equal(((await editado.json()) as { available: boolean }).available, false);
-    assert.equal((await req('GET', `/api/produtos/${id}`, undefined, false)).status, 200);
+    const editado = await req('PUT', `/api/admin/produtos/${id}`, { status: 'esgotado' });
+    assert.equal(((await editado.json()) as { status: string }).status, 'esgotado');
+    const catalogo = async () => ((await (await req('GET', '/api/catalogo', undefined, false)).json()) as { produtos: unknown[] }).produtos.length;
+    assert.equal(await catalogo(), 1);
+    await req('PUT', `/api/admin/produtos/${id}`, { status: 'rascunho' });
+    assert.equal(await catalogo(), 0);
+    assert.equal((await req('GET', `/api/produtos/${id}`, undefined, false)).status, 404);
+    assert.equal((await req('PUT', '/api/admin/loja', { isOpen: true }, false)).status, 401);
     assert.equal((await req('DELETE', `/api/admin/produtos/${id}`)).status, 204);
     assert.equal((await req('GET', `/api/admin/produtos/${id}`)).status, 404);
   } finally {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { productFormSchema } from "@/data/productForm";
 
-const ok = { name: "Brownie", description: "Um brownie bem gostoso", price: "12,90", category: "classicos", image: "https://x/y.jpg", available: true };
+const ok = { name: "Brownie", description: "Um brownie bem gostoso", price: "12,90", category: "classicos", image: "https://x/y.jpg", status: "disponivel" };
 describe("formulário de produto", () => {
   it("aceita produto válido", () => expect(productFormSchema.safeParse(ok).success).toBe(true));
   it("recusa preço negativo, zero ou inválido", () => {

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
+import { Lights } from "@/components/brand/Christmas";
 import { Logo } from "@/components/brand/Logo";
 import { useCart } from "@/store/cart";
 
@@ -15,6 +16,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b-2 border-primary bg-background">
+      <Lights className="-mb-3" />
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
         <Link to="/" aria-label="Doce Castanha — início"><Logo className="h-12 sm:h-14" /></Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Principal">
@@ -23,6 +25,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <Link to="/pedido/$id" params={{ id: "meus" }} className="text-sm font-bold text-primary underline">Meus pedidos</Link>
           <Link to="/carrinho" aria-label={`Carrinho com ${count} itens`} className="relative grid h-11 w-11 place-items-center border-2 border-primary bg-white text-primary shadow-block transition-transform hover:-translate-y-0.5">
             <ShoppingBag className="h-5 w-5" />
             <span data-testid="cart-count" className="absolute -right-2.5 -top-2.5 grid h-6 min-w-6 place-items-center rounded-full border-2 border-primary bg-secondary px-1 text-xs font-bold text-secondary-foreground">{count}</span>

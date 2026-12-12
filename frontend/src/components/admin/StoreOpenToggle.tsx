@@ -3,10 +3,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { useStoreSettings } from "@/store/settings";
+import { useAdminStore } from "@/store/admin-store";
 
 export function StoreOpenToggle() {
-  const { isOpen, ready, save } = useStoreSettings();
+  const { isOpen, ready, save } = useAdminStore();
   const [saving, setSaving] = useState(false);
   const toggle = async (v: boolean) => {
     setSaving(true);

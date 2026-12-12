@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { feeLabel, formatAddress, OrderError, submitOrder } from "@/services/orderService";
 import { useStoreSettings } from "@/store/settings";
 import { useCart } from "@/store/cart";
+import { useCatalog } from "@/store/catalog";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -42,6 +43,7 @@ function Steps({ step }: { step: 1 | 2 }) {
 function CheckoutPage() {
   const { lines, subtotal, clear } = useCart();
   const navigate = useNavigate();
+  const { refresh } = useCatalog();
   const { isOpen, ready: settingsReady } = useStoreSettings();
   const [step, setStep] = useState<1 | 2>(1);
   const [data, setData] = useState<OrderForm | null>(null);
@@ -80,6 +82,7 @@ function CheckoutPage() {
       clear();
       void navigate({ to: "/pedido/$id", params: { id: order.id } });
     } catch (e) {
+      void refresh();
       setSendError(e instanceof OrderError ? e.message : "Não conseguimos enviar seu pedido agora. Tente novamente em instantes.");
       setSending(false);
     }
@@ -191,7 +194,7 @@ function CheckoutPage() {
               <div className="flex flex-wrap gap-4">
                 <button type="button" disabled={sending} className={brandButton({ variant: "cream", size: "lg" })} onClick={() => setStep(1)}>Corrigir dados</button>
                 <button type="button" disabled={sending || !isOpen} className={brandButton({ size: "lg" })} onClick={() => void confirm()}>
-                  {sending ? <><Loader2 className="h-5 w-5 animate-spin" /> Enviando…</> : "Confirmar pedido"}
+                  {sending ? <><Loader2 className="h-5 w-5 animate-spin" /> Registrando…</> : "Finalizar pedido"}
                 </button>
               </div>
             </section>

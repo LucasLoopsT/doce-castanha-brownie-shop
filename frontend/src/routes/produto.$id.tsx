@@ -63,7 +63,7 @@ function ProductPage() {
         <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
             <div className="relative border-2 border-primary bg-white p-3 shadow-block-brown">
-              <img src={main} alt={product.name} className={cn("aspect-square w-full object-cover", !product.available && "grayscale")} />
+              <img src={main} alt={product.name} className={cn("aspect-square w-full object-cover", product.status !== "disponivel" && "grayscale")} />
             </div>
             <div className="mt-5 flex gap-3">
               {images.map((src, i) => (
@@ -80,7 +80,7 @@ function ProductPage() {
             <h1 className="mt-2 text-5xl uppercase text-primary sm:text-6xl">{product.name}</h1>
             <p className="mt-6 inline-block bg-primary px-4 py-2 font-display text-3xl text-primary-foreground">{formatPrice(product.price)}</p>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">{product.description}</p>
-            {product.available ? (
+            {product.status === "disponivel" ? (
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <QuantityControl value={qty} onChange={setQty} />
                 <button type="button" disabled={!isOpen} className={brandButton({ size: "lg" })} onClick={() => { add(product.id, qty); setOpen(true); }}>{isOpen ? "Adicionar ao carrinho" : "Loja fechada"}</button>

@@ -9,7 +9,7 @@ import { CATEGORIES } from "@/data/products";
 import { productFormSchema, type ProductFormValues } from "@/data/productForm";
 import type { Product } from "@/data/types";
 
-const EMPTY: ProductFormValues = { name: "", description: "", price: "", category: "classicos", image: "", available: true };
+const EMPTY: ProductFormValues = { name: "", description: "", price: "", category: "classicos", image: "", status: "disponivel" };
 
 export function ProductFormDialog({ open, onOpenChange, product, onSubmit }: {
   open: boolean;
@@ -22,11 +22,11 @@ export function ProductFormDialog({ open, onOpenChange, product, onSubmit }: {
     defaultValues: EMPTY,
   });
   useEffect(() => {
-    if (open) reset(product ? { name: product.name, description: product.description, price: product.price.toFixed(2).replace(".", ","), category: product.category, image: product.image, available: product.available } : EMPTY);
+    if (open) reset(product ? { name: product.name, description: product.description, price: product.price.toFixed(2).replace(".", ","), category: product.category, image: product.image, status: product.status } : EMPTY);
   }, [open, product, reset]);
 
   const image = watch("image");
-  const available = watch("available");
+  const status = watch("status");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -53,7 +53,7 @@ export function ProductFormDialog({ open, onOpenChange, product, onSubmit }: {
             </Field>
             <div>
               <span className="mb-1.5 block font-display text-xs uppercase text-primary">Disponibilidade</span>
-              <ChoiceGroup label="Disponibilidade" value={available ? "sim" : "nao"} onChange={(v) => setValue("available", v === "sim")} options={[{ value: "sim", label: "Disponível" }, { value: "nao", label: "Esgotado" }]} />
+              <ChoiceGroup label="Disponibilidade" value={status} onChange={(v) => setValue("status", v)} options={[{ value: "disponivel", label: "Disponível" }, { value: "esgotado", label: "Esgotado" }, { value: "rascunho", label: "Rascunho" }]} />
             </div>
           </div>
           <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">

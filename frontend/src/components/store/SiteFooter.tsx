@@ -1,10 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { CheckerStrip } from "@/components/brand/Checker";
+import { Ornament, Tree } from "@/components/brand/Christmas";
 import { Logo, Mascot } from "@/components/brand/Logo";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-primary text-primary-foreground">
+    <footer className="relative bg-primary text-primary-foreground">
+      <div aria-hidden className="natal-only absolute inset-x-0 -top-10"><div className="flex justify-around px-4">
+        {[0, 1, 2, 3, 4, 5].map((i) => (i % 2 ? <Ornament key={i} className="h-10 w-8 -rotate-6" /> : <Tree key={i} className="h-10 w-9" />))}
+      </div></div>
       <CheckerStrip />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>

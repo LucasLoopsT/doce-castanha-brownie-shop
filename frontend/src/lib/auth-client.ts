@@ -2,7 +2,9 @@
 // Funciona em qualquer frontend (Next.js, Vite...). Em sites estáticos roda só no navegador.
 // Defina VITE_API_URL (ou ajuste API_URL) com a URL do backend, sem barra no final.
 
-const API_URL = String(import.meta.env["VITE_API_URL"] || "http://localhost:3001").replace(/\/+$/, "");
+import { STORE_CONFIG } from "@/config/store";
+
+const API_URL = STORE_CONFIG.apiUrl;
 export const SESSAO_EXPIRADA = "dc:sessao-expirada";
 const CHAVE_TOKEN = 'auth_token';
 
@@ -26,7 +28,7 @@ const setToken = (t: string | null) => {
 };
 export const sair = () => setToken(null);
 
-async function chamar<T>(caminho: string, init: RequestInit = {}, autenticado = false): Promise<T> {
+export async function chamar<T>(caminho: string, init: RequestInit = {}, autenticado = false): Promise<T> {
   const headers: Record<string, string> = { ...(init.body ? { 'Content-Type': 'application/json' } : {}) };
   if (autenticado) {
     const t = getToken();

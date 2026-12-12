@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Package, Plus, Store, XCircle } from "lucide-react";
+import { CheckCircle2, FilePen, Package, Plus, Store, XCircle } from "lucide-react";
 import { brandButton } from "@/components/brand/BrandButton";
+import { StoreOpenToggle } from "@/components/admin/StoreOpenToggle";
 import { CATEGORIES } from "@/data/products";
 import { useAdminProducts } from "@/store/admin-products";
 
@@ -12,12 +13,12 @@ export const Route = createFileRoute("/admin/")({
 function Dashboard() {
   const { products, ready, error } = useAdminProducts();
   const total = products.length;
-  const active = products.filter((p) => p.available).length;
-  const off = total - active;
+  const count = (s: string) => products.filter((p) => p.status === s).length;
   const stats = [
     { label: "Produtos cadastrados", value: total, icon: Package, tone: "bg-white text-primary" },
-    { label: "Disponíveis", value: active, icon: CheckCircle2, tone: "bg-primary text-primary-foreground" },
-    { label: "Indisponíveis", value: off, icon: XCircle, tone: "bg-secondary text-secondary-foreground" },
+    { label: "Disponíveis", value: count("disponivel"), icon: CheckCircle2, tone: "bg-primary text-primary-foreground" },
+    { label: "Esgotados", value: count("esgotado"), icon: XCircle, tone: "bg-secondary text-secondary-foreground" },
+    { label: "Rascunhos", value: count("rascunho"), icon: FilePen, tone: "bg-white text-primary" },
   ];
   return (
     <div className="space-y-8">
@@ -31,7 +32,7 @@ function Dashboard() {
           <Link to="/admin/produtos" className={brandButton({ variant: "cream" })}><Store className="h-4 w-4" /> Ver catálogo</Link>
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className={`border-2 border-primary p-5 shadow-block ${s.tone}`}>
             <s.icon className="h-6 w-6" />
@@ -40,6 +41,7 @@ function Dashboard() {
           </div>
         ))}
       </div>
+      <StoreOpenToggle />
       {error && <p role="alert" className="border-2 border-destructive bg-white p-3 text-sm font-bold text-destructive">{error}</p>}
       <section className="border-2 border-primary bg-white p-5">
         <h2 className="text-xl uppercase text-primary">Por categoria</h2>

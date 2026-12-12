@@ -11,7 +11,7 @@ export const productFormSchema = z.object({
     .refine((v) => Number(v.replace(",", ".")) > 0, "O preço precisa ser maior que zero"),
   category: z.enum(["classicos", "recheados", "especiais", "kits"], { message: "Selecione a categoria" }),
   image: z.string().trim().min(1, "Adicione uma imagem").max(500, "Link muito longo").regex(/^https?:\/\//, "Use um link começando com http"),
-  available: z.boolean(),
+  status: z.enum(["disponivel", "esgotado", "rascunho"]),
 });
 export type ProductFormValues = z.infer<typeof productFormSchema>;
 export const parsePrice = (v: string) => Math.round(Number(v.replace(",", ".")) * 100) / 100;

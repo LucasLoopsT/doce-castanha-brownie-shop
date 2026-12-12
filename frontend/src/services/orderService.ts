@@ -1,13 +1,9 @@
 import { STORE_CONFIG } from "@/config/store";
-import type { Json } from "@/integrations/supabase/types";
 import { cityLabel, deliveryFee } from "@/data/delivery";
 import { PAYMENT_LABELS, type Order, type OrderForm, type OrderItem } from "@/data/order";
 import { formatPrice } from "@/data/products";
 
-/**
- * Pedidos: registrados no Lovable Cloud via create_order. O envio ao WhatsApp da
- * responsável é simulado em `notifyOwner` até existir o endpoint (STORE_CONFIG).
- */
+/** Pedidos: registrados pela API (Supabase). O WhatsApp é opcional. */
 export function buildOrder(id: string, customer: OrderForm, items: OrderItem[], createdAt: string): Order {
   const subtotal = items.reduce((s, i) => s + i.total, 0);
   const fee = deliveryFee(customer.method, customer.city);
@@ -27,7 +23,7 @@ export function feeLabel(fee: number | null): string {
 export function buildOwnerMessage(o: Order): string {
   const c = o.customer;
   const lines = [
-    `*NOVO PEDIDO — DOCE CASTANHA* (#${o.id})`,
+    `*NOVO PEDIDO — DOCE CASTANHA* (#${o.numero ?? o.id})`,
     "",
     `*Cliente:* ${c.firstName} ${c.lastName}`,
     `*Contato:* ${c.phone}`,
@@ -55,67 +51,45 @@ export function buildOwnerMessage(o: Order): string {
   return lines.join("\n");
 }
 
-/** Link wa.me para o CLIENTE acompanhar o pedido (não é o envio automático). */
-export function trackingLink(orderId: string): string {
-  const text = `Olá! Acabei de fazer o pedido #${orderId} e gostaria de acompanhar o andamento.`;
-  return `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+const waLink = (text: string) => `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+
+/** Conversa já preenchida com o pedido completo. */
+export const orderLink = (o: Order) => waLink(buildOwnerMessage(o));
+
+/** Reforço do pedido + pedido de acompanhamento. */
+export const trackingLink = (orderId: string) =>
+  waLink(`Olá! Quero reforçar o meu pedido #${orderId} e acompanhar o andamento por aqui.`);
+
+export class OrderError extends Error {}
+
+// Chaves dos pedidos deste aparelho, em cookie (é o que dá acesso ao acompanhamento).
+const COOKIE = "dc_pedidos";
+export const savedKeys = (): string[] => document.cookie.match(/(?:^|; )dc_pedidos=([^;]*)/)?.[1]?.split(".").filter(Boolean) ?? [];
+const saveKey = (k: string) => {
+  const keys = [k, ...savedKeys().filter((x) => x !== k)].slice(0, 10);
+  document.cookie = `${COOKIE}=${keys.join(".")}; Max-Age=${90 * 86400}; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+};
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  // Tempo alto: o plano gratuito do Render demora a acordar.
+  const res = await fetch(`${STORE_CONFIG.apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(75_000) });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw new OrderError(json?.erro ?? "Não conseguimos falar com a loja. Tente novamente.");
+  return json as T;
 }
 
-/** Envio automático ao WhatsApp da responsável. Ponto de integração com a infraestrutura futura. */
-export async function notifyOwner(order: Order): Promise<void> {
-  const message = buildOwnerMessage(order);
-  if (!STORE_CONFIG.orderNotifyEndpoint) {
-    // Simulação enquanto não há endpoint.
-    await new Promise((r) => setTimeout(r, 700));
-    console.info("[pedido] envio simulado para a responsável:\n" + message);
-    return;
-  }
-  const res = await fetch(STORE_CONFIG.orderNotifyEndpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ order, message }),
-  });
-  if (!res.ok) throw new Error("Falha ao enviar o pedido");
-}
+export const fetchMyOrders = () => post<Order[]>("/api/pedidos/acompanhar", { chaves: savedKeys() });
 
-// Última confirmação fica na sessão do navegador só para exibir a tela de sucesso.
-// A fonte oficial dos pedidos é o banco do Lovable Cloud.
-const SESSION_KEY = "dc:last-order";
-export function getOrder(id: string): Order | undefined {
-  try {
-    const o = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? "null") as Order | null;
-    return o && o.id === id ? o : undefined;
-  } catch { return undefined; }
-}
-
-export class OrderError extends Error {
-  constructor(public reason: "STORE_CLOSED" | "UNAVAILABLE" | "INVALID" | "NETWORK", message: string) { super(message); }
-}
-
-/**
- * Registra o pedido no banco (função create_order: confere loja aberta, preços e frete)
- * e então dispara o envio automático à responsável. Só resolve quando ambos concluem.
- */
+const PENDING = "dc:pending-order";
+/** A mesma chave é reutilizada até dar certo, então tentar de novo não duplica o pedido. */
 export async function submitOrder(customer: OrderForm, items: OrderItem[]): Promise<Order> {
-  const { supabase } = await import("@/integrations/supabase/client");
-  const { data, error } = await supabase.rpc("create_order", {
-    customer: customer as unknown as Json,
-    cart: items.map((i) => ({ product_id: i.productId, quantity: i.quantity })) as unknown as Json,
-  });
-  if (error) {
-    const m = error.message;
-    if (m.includes("STORE_CLOSED")) throw new OrderError("STORE_CLOSED", "A loja não está aceitando pedidos no momento.");
-    if (m.includes("UNAVAILABLE")) throw new OrderError("UNAVAILABLE", "Um dos produtos ficou indisponível. Revise seu carrinho.");
-    if (/INVALID|EMPTY/.test(m)) throw new OrderError("INVALID", "Confira os dados do pedido e tente novamente.");
-    throw new OrderError("NETWORK", "Não conseguimos enviar seu pedido agora. Tente novamente em instantes.");
-  }
-  const row = data as unknown as { code: string; created_at: string; items: OrderItem[]; subtotal: number; delivery_fee: number | null; total: number };
-  const order: Order = {
-    id: row.code, createdAt: row.created_at, customer, items: row.items.map((i) => ({ ...i, unitPrice: Number(i.unitPrice), total: Number(i.total) })),
-    subtotal: Number(row.subtotal), deliveryFee: row.delivery_fee === null ? null : Number(row.delivery_fee), total: Number(row.total), notified: false,
-  };
-  await notifyOwner(order);
-  const done = { ...order, notified: true };
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(done));
-  return done;
+  const total = buildOrder("", customer, items, "").total;
+  const sign = JSON.stringify([customer, items]);
+  const prev = JSON.parse(localStorage.getItem(PENDING) ?? "null") as { sign: string; chave: string } | null;
+  const chave = prev?.sign === sign ? prev.chave : crypto.randomUUID();
+  localStorage.setItem(PENDING, JSON.stringify({ sign, chave }));
+  saveKey(chave);
+  const order = await post<Order>("/api/pedidos", { chave, cliente: customer, itens: items.map(({ productId, quantity }) => ({ productId, quantity })), totalVisto: Math.round(total * 100) / 100 });
+  localStorage.removeItem(PENDING);
+  return order;
 }

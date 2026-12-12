@@ -10,17 +10,19 @@ export type { JsonStore } from './types';
 
 /** Escolhe o driver (github ou file) conforme a configuração e monta a coleção de um recurso. */
 export function createCollectionFor<T extends { id: string }>(config: Config['storage'], nome: string): Collection<T> {
-  let store: JsonStore<T[]>;
+  return createCollection<T>(createStoreFor<T[]>(config, nome, []), { nome });
+}
+
+/** Documento JSON avulso (`<dir>/<nome>.json`) no driver configurado. */
+export function createStoreFor<T>(config: Config['storage'], nome: string, initial: T): JsonStore<T> {
   if (config.driver === 'github' && config.github) {
     const g = config.github;
-    store = createGithubStore<T[]>({
+    return createGithubStore<T>({
       token: g.token, owner: g.owner, repo: g.repo, branch: g.branch,
-      path: `${g.dir}/${nome}.json`, initial: [], cacheTtlMs: g.cacheTtlMs,
+      path: `${g.dir}/${nome}.json`, initial, cacheTtlMs: g.cacheTtlMs,
     });
-  } else {
-    store = createFileStore<T[]>({ file: path.join(config.dataDir, `${nome}.json`), initial: [] });
   }
-  return createCollection<T>(store, { nome });
+  return createFileStore<T>({ file: path.join(config.dataDir, `${nome}.json`), initial });
 }
 
 /** Chamar na inicialização do servidor (só faz algo com o driver github). */

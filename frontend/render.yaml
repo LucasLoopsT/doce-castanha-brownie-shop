@@ -1,0 +1,39 @@
+# Blueprint opcional para o Render (https://render.com/docs/blueprint-spec).
+# Não precisa de disco persistente: os dados ficam em JSON no GitHub, então o plano gratuito serve
+# (ele "dorme" após inatividade; a primeira requisição depois disso demora alguns segundos).
+services:
+  - type: web
+    name: doce-castanha-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_NAME
+        value: "Doce Castanha"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AUTH_ADMIN_EMAILS
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPO
+        sync: false
+      - key: GITHUB_BRANCH
+        value: main
+      - key: GITHUB_DATA_DIR
+        value: data
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
